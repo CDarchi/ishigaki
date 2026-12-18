@@ -8,7 +8,9 @@
 <meta name="description" content="石垣パズル（試作版）：石を選んで積み、忍者に登られない城の石垣を築くゲーム。Ishigaki Puzzle (prototype): build castle walls the ninja cannot climb.">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#eceee6;overflow:hidden;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;color:#2b3944;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#eceee6;overflow:hidden;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;color:#2b3944;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body *{touch-action:none}
+html.zm,html.zm body,html.zm body *{touch-action:auto}
 canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;left:0;right:0;top:0;height:38px;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:14px;pointer-events:none}
 #top button{pointer-events:auto;border:0;background:#dde1d5;color:#2b3944;border-radius:8px;width:30px;height:26px;font-size:12px;padding:0;font-family:inherit}
@@ -130,7 +132,7 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
      The board is the face of a stone wall, seven cells wide. Stones are chosen from three and set from below
      (a stone has to rest on something). A course that is full is fixed for good and the working window moves up:
      nothing disappears, the wall grows. All art and sound are made by this code. */
-  var VERSION = '0.9.1', KEY = 'ishigaki-proto-v3', ERA = 0, chiMode = false; // (a new key: the faces of v0.5 were all of one kind; its records are left as they are, unread)
+  var VERSION = '0.9.2', KEY = 'ishigaki-proto-v3', ERA = 0, chiMode = false; // (a new key: the faces of v0.5 were all of one kind; its records are left as they are, unread)
   var ENAME = [TR('野面積'), TR('打込接'), TR('切込接')], EYOMI = [TR('のづらづみ'), TR('うちこみはぎ'), TR('きりこみはぎ')];
   var EGATE = [TR('自然の石を、ほとんど そのまま積みます。\nすき間は、小石（間詰石）が埋めます。'), TR('石の角や面を たたいて、すき間を へらします。\n残った すき間に、小さな石を入れます。'), TR('石を 切りそろえて、\nすき間なく積みます。')]; // the sentence at the gate of a castle (the owner read them on 12/4)
   var ERULE = [TR('野面積：すき間には 小石が ひとりでに入ります\nそこが 忍者の足がかりに なります'), TR('打込接：すき間は「小石」で埋められます\nすき間ひとつが、足がかり ひとつ'), TR('切込接：合わない石は「ノミ」で けずれます\nけずるたびに、足がかりが ひとつ')]; // how the age is played
@@ -461,6 +463,18 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
   $('bkNx').addEventListener('click', function () { audio(); if (book && book.k < castleTop()) { book.k++; book.sel = -1; bookUI(); } });
   $('cAgain').addEventListener('click', function () { audio(); if (L.failed) { undo(); return; } go(L.n); });
   window.addEventListener('resize', layout);
+  /* (v0.9.2) the page itself is never made larger or smaller by the fingers: iPhone does not obey the viewport line, and a page left enlarged
+     could not be brought back. Should the page be enlarged all the same (visualViewport.scale), the fingers are let through, so that it can be pinched back. */
+  (function () {
+    var VV = window.visualViewport, root = document.documentElement;
+    function big() { return !!(VV && VV.scale > 1.02); }
+    function mark() { var b = big(); if (b !== root.classList.contains('zm')) root.classList.toggle('zm', b); }
+    function stop(e) { if (big()) return; if (e.cancelable) e.preventDefault(); }
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) stop(e); }, { passive: false });
+    if (VV) { VV.addEventListener('resize', mark); VV.addEventListener('scroll', mark); }
+    mark();
+  })();
   window.addEventListener('keydown', function (e) {
     var yes = e.key === 'Enter' || e.key === ' ';
     if (yes && e.target && e.target.tagName === 'BUTTON') return; /* a button that has the focus answers these keys itself */
@@ -474,7 +488,7 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
     if (L.climber) $('cnt').textContent = cntClimb(L.base, footOf());
     $('cnt').classList.toggle('danger', !!L.climber && !L.done && reachOf() + CRATE[L.climber] >= L.H - 1e-9); // one more foothold and it is over the top
     $('bUndo').disabled = !L.undo.length || L.done || L.undoLeft <= 0; $('bUndo').setAttribute('data-n', L.undoLeft); var p = $('bPeb'); p.textContent = ERA === 2 ? TR('ノミ') : TR('小石'); p.hidden = ERA === 0; p.disabled = L.done || L.failed; p.className = pebMode ? 'on' : chiMode ? 'chi' : '';
-    $('bPrev').disabled = L.n <= 1; $('bSnd').textContent = S.mute ? '×' : '♪'; $('ver').textContent = TR('石垣パズル');
+    $('bPrev').disabled = L.n <= 1; $('bSnd').textContent = S.mute ? '×' : '♪'; $('ver').textContent = TR('石垣パズル') + ' ' + VERSION;
   }
   function fitTop() { // the letters of the top line shrink a little when the name of the face and the counter do not fit side by side
     var t = $('top'), tl = $('ttl'), cn = $('cnt'), keep = cn.textContent, fs; if (!L || !G) return;
