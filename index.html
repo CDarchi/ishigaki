@@ -25,8 +25,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #bar button:disabled{color:#b3ac9d;background:#e9e4d6;box-shadow:none}
 #bar button.hot{background:#2e7d62;color:#fff;animation:hot 1s ease-in-out infinite}
 @keyframes hot{50%{box-shadow:0 0 0 5px rgba(46,125,98,.35)}}
+#bar #bHint.nudge{-webkit-animation:nudge 1.5s ease-in-out infinite;animation:nudge 1.5s ease-in-out infinite}@-webkit-keyframes nudge{50%{box-shadow:0 0 0 5px rgba(226,165,30,.5)}}@keyframes nudge{50%{box-shadow:0 0 0 5px rgba(226,165,30,.5)}}
 #bar #bPlug.on{background:#f2b45a}
 #bar #bSnd{flex:0 0 50px;font-size:20px}
+#bar #bHint{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;color:#d99a12}
+#bar #bHint.none{color:#b9b2a3}#bar #bHint.shown{background:#fff3d2;box-shadow:inset 0 0 0 2px #e2b23c;color:#d99a12}#bar #bHint:disabled{color:#cfc8b8}#bar #bHint.hot{color:#fff}
+#bHint .pp{display:flex;gap:3px}#bHint .pp i{width:5px;height:5px;border-radius:50%;background:#ddd6c6}#bHint .pp i.on{background:#e2a51e}#bHint.hot .pp i.on{background:#fff}#bHint.hot .pp i{background:rgba(255,255,255,.4)}
+@media (max-width:359px){#bar{gap:6px;padding-left:8px;padding-right:8px}#bar button{font-size:13.5px}#bar #bSnd,#bar #bHint{flex-basis:44px}}
 #bar #bSnd.off{color:#b3ac9d}
 #ver{position:fixed;right:8px;bottom:6px;font-size:11px;color:rgba(255,255,255,.75);pointer-events:none;display:none}
 body.inmenu #ver{display:block}
@@ -108,7 +113,8 @@ body.inmenu #top,body.inmenu #bar,body.inmenu #hint{display:none}
 @media (min-width:700px) and (min-height:521px){#bar{justify-content:center}#bar>button{max-width:230px}#hint{font-size:16px;padding:10px 18px}}
 body.side #bar{left:auto;right:0;top:0;bottom:auto;height:48px;width:auto;background:transparent;padding:7px 8px;gap:6px;justify-content:flex-end}
 body.side #bar button{flex:0 0 auto;min-width:64px;max-width:none;padding:0 10px;font-size:13px;border-radius:10px}
-body.side #bar #bSnd{flex:0 0 40px;min-width:40px;font-size:18px}
+body.side #bar #bSnd{flex:0 0 40px;min-width:40px;font-size:18px}body.side #bar #bHint{flex:0 0 40px;min-width:40px;padding:0;gap:1px}body.side #bHint svg{width:18px;height:18px}
+@media (max-width:640px){body.side #bar{gap:4px;padding-left:6px;padding-right:6px}body.side #bar button{min-width:50px;padding:0 5px;font-size:12px}body.side #bar #bSnd,body.side #bar #bHint{flex-basis:36px;min-width:36px}body.side #top{gap:5px;padding-left:6px;padding-right:calc(var(--barw,300px) + 1px)}body.side #bMenu{width:34px}body.side #chip{padding:6px 8px}}
 body.side #top{padding-right:calc(var(--barw,300px) + 4px)}
 body.side #hint{left:var(--col,0px)}
 body.side #sheet.won,body.side #sheet.lost{align-items:center;justify-content:flex-start;padding:8px}
@@ -133,10 +139,10 @@ body.side #sheet.won #shK button.go,body.side #sheet.lost #shK button.go{flex-ba
 <div id="top"><button id="bMenu" aria-label="walls">≡</button><div id="ttl"></div><button id="chip"></button></div>
 <div id="hint"></div>
 <div id="ver"></div>
-<div id="bar"><button id="bUndo"></button><button id="bPlug"></button><button id="bRetry"></button><button id="bSnd">♪</button></div>
+<div id="bar"><button id="bUndo"></button><button id="bPlug"></button><button id="bRetry"></button><button id="bHint"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.6a6.3 6.3 0 0 0-3.7 11.4c.7.5 1.1 1.2 1.1 2v.6h5.2V16c0-.8.4-1.5 1.1-2A6.3 6.3 0 0 0 12 2.6z" fill="currentColor"/><path d="M9.7 18.7h4.6M10.5 21h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="pp"><i></i><i></i><i></i><i></i></span></button><button id="bSnd">♪</button></div>
 <div id="sheet" hidden><div><h2 id="shT"></h2><div id="shB"></div><div id="shK"></div></div></div>
 <div id="menu" hidden><h1 id="mT"></h1><p id="mS"></p><div id="mBox"><div id="mRow"><button id="mDay" hidden></button><div id="mTab" hidden></div></div><p id="mC"></p><canvas id="mP"></canvas><div id="mG"></div><p id="mLock" hidden></p><p id="mHow"></p><button id="bLang"><span></span></button></div></div>
-<script>self.IS_VERSION="1.2";self.IS_GUEST=true;self.IS_OPEN=false;</script>
+<script>self.IS_VERSION="1.3";self.IS_GUEST=true;self.IS_OPEN=false;</script>
 <script>/* 石垣パズル v1 — the rules, without any screen (runs in the page and in Node).
    A wall is W columns wide; it is finished when every column has reached the line, H courses up (a stone may stand one course above the line).
    Stones of different shapes are lowered straight down from above and sit where they stop. Three stones lie in the tray; the next three come when all are set.
@@ -958,7 +964,9 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
     reachD: ['石を %1 つ 置くと 日が暮れて、%2と 交代（上下 %3 段・左右 %4 マス）', 'After %1 stones night falls and the %2 takes over (%3 up or down, %4 across)'], t_dusk: ['月の印の すき間は、夜になると 届くよ', 'A gap with a moon on it comes within reach at night'], t_night: ['日が暮れた。夜の忍者は 上下 %1 段 届く', 'Night has fallen. This ninja reaches %1 courses'], n_shift: ['交代でござる。夜は 拙者の番', 'My watch now. The night is mine.'], f_dusk: ['日が暮れる', 'Night falls'], c_dusk: ['日暮れまで あと %1 つ', '%1 more stones till nightfall'],
     gate: ['城の門が できた', 'The castle gate is up'], n_night: ['夜は 拙者の時間でござる', 'The night is my time.'], castleSub: ['石垣ができると、上に建物が建つ', 'When a wall stands, something is built on it'],
     wall: ['面 %1', 'Wall %1'], start: ['はじめる', 'Start'], next: ['つぎの面へ', 'Next wall'], again: ['もう一度', 'Again'], walls: ['面をえらぶ', 'All walls'], cont: ['つづける', 'Keep building'],
-    undo: ['もどす', 'Undo'], plug: ['間詰石', 'Wedge'], retry: ['やり直す', 'Restart'],
+    undo: ['もどす', 'Undo'], plug: ['間詰石', 'Wedge'], retry: ['やり直す', 'Restart'], hint: ['ヒント', 'Hint'],
+    t_hint: ['光っている所に、この石を 置いてみよう', 'Try this stone where it glows'], t_hintWait: ['ヒントは、石を あと %1 つ 置くと もどるよ', 'Set %1 more stones and the hint is back'], t_hintWait1: ['ヒントは、石を あと 1 つ 置くと もどるよ', 'Set 1 more stone and the hint is back'],
+    t_hintTry: ['こまったら、電球の ボタンで ヒントを 見てみよう', 'Stuck? The bulb button shows a hint'], t_hintBack: ['ヒントが もどったよ', 'The hint is back'],
     goalMain: ['忍者に 登らせない', 'Do not let the ninja climb it'],
     g_own: ['予備の小石を 使わずに仕上げる', 'Finish without the spare pebbles'], g_gaps: ['すき間は %1 つまで', 'No more than %1 gaps'], g_flat: ['線の上に 石を出さない', 'No stone above the line'], g_noplug: ['間詰石を 使わない', 'Use no wedge stones'],
     g_shut: ['忍者を 一歩も登らせない', 'The ninja never leaves the ground'],
@@ -1130,7 +1138,7 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
   /* ---------- a wall is built ---------- */
   function startLevel(i, quiet) {
     G.li = i; if (i >= 0) G.cs = CASTLE(i); else { G.day = quiet && G.day ? G.day : dayOf(); if (!SV.day || SV.day.mk !== G.day.key) { delete SV.mem.day; (SV.day || (SV.day = {})).mk = G.day.key; } }      /* -1: today's wall (built once more, it stays the wall of the day it was begun) */
-    const L = G.L = i < 0 ? dayLevel(G.day) : LV[i]; if (PT) PT.context({ wall: L.id }); hideSheet(); $('menu').hidden = true; document.body.classList.remove('inmenu'); G.busy = false; G.plugMode = false; G.capK = 0; G.fx = []; G.flash = []; G.end = null; G.drag = null; G.fall = null; G.tipsDone = {}; G.lost = null; G.lastMade = null; G.boom = null; G.pend = []; G.puffs = []; G.pops = []; G.shake = 0; G.show = null; G.crumble = null; G.slide = {}; G.wobSeen = {}; G.skyK = 0; G.nightSaid = false; G.fill0 = 0; G.lampSaid = false; G.night = false; G.vn = null; for (const id of ['bUndo', 'bPlug', 'bRetry']) $(id).classList.remove('hot');
+    const L = G.L = i < 0 ? dayLevel(G.day) : LV[i]; if (PT) PT.context({ wall: L.id }); hideSheet(); $('menu').hidden = true; document.body.classList.remove('inmenu'); G.busy = false; G.plugMode = false; G.capK = 0; G.fx = []; G.flash = []; G.end = null; G.drag = null; G.fall = null; G.tipsDone = {}; G.lost = null; G.lastMade = null; G.boom = null; G.pend = []; G.puffs = []; G.pops = []; G.shake = 0; G.show = null; G.crumble = null; G.slide = {}; G.wobSeen = {}; G.skyK = 0; G.nightSaid = false; G.fill0 = 0; G.lampSaid = false; G.night = false; G.vn = null; G.hint = null; G.hintN = 1; G.hintC = 0; G.moves = []; G.idle = 0; G.nudged = false; $('bHint').classList.remove('nudge'); for (const id of ['bUndo', 'bPlug', 'bRetry', 'bHint']) $(id).classList.remove('hot');
     if (L.type === 'climb') { G.mode = 'climb'; climbStart(); }
     else { G.mode = 'play'; G.s = C.deal(C.start(L)); G.v = C.verdict(G.s); G.pend = G.s.first.slice(); }      /* small stones of the old wall that he blasts at the start: they stand until the charge goes off */
     G.fill0 = G.s && G.s.b ? built(G.s.b) : 0; layout(); warmSky(); ninReset(); if (G.mode === 'play' && G.v.high.length) { nin.chain = G.v.high.slice(); ninSnap(); }      /* on an old wall he is sitting in his gap already */
@@ -1177,9 +1185,11 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
     chip.title = T('chip', two(who.ninja), rs.R, rs.S) + (L.dusk && G.mode === 'play' && !rs.night ? '　' + T('c_dusk', left) : '') + (L.ladder ? '　' + T('c_ladder', L.ladder) : '') + (L.bombs && G.s ? '　' + T('c_bombs', G.s.bombs) : '');
     top.classList.remove('tight'); const tt = $('ttl'); if (tt.scrollWidth > tt.clientWidth + 1) top.classList.add('tight');
     if (G.L.daily && tt.scrollWidth > tt.clientWidth + 1) tt.textContent = T('daily');      /* no room for the date: the name alone, never a date cut in two */
+    if (!G.L.daily && G.li >= 0 && tt.clientWidth < 110 && tt.scrollWidth > tt.clientWidth + 1) tt.textContent = T('wall', wallTag(G.li));      /* hardly any room (a low, narrow screen with all its buttons at the top): the wall's number alone */
     const b = G.mode === 'play'; $('bUndo').hidden = false; $('bPlug').hidden = !b || !(L.plugs > 0); $('bRetry').hidden = false;
     if (b) { const s = G.s; $('bUndo').textContent = T('undo') + ' ' + s.undo; $('bUndo').disabled = !s.hist.length || s.undo <= 0 || G.busy; $('bPlug').textContent = T('plug') + ' ' + s.plugs; $('bPlug').disabled = s.plugs <= 0 || G.busy; $('bPlug').classList.toggle('on', G.plugMode); }
     else if (G.cm) { $('bUndo').textContent = T('undo'); $('bUndo').disabled = !G.cm.path.length || G.busy; }
+    { const hb = $('bHint'), n = b ? (G.hintN > 0 ? HINT_EVERY : G.hintC) : 0; hb.hidden = !b; hb.classList.toggle('none', b && G.hintN < 1); hb.classList.toggle('shown', !!(b && G.hint)); hb.disabled = !b || G.busy; hb.title = T('hint'); hb.setAttribute('aria-label', T('hint')); const pp = hb.querySelectorAll('.pp i'); for (let k = 0; k < pp.length; k++) pp[k].className = k < n ? 'on' : ''; }
     $('bRetry').textContent = T('retry'); const quiet = !!(SV.mute || PT && PT.muted); $('bSnd').textContent = quiet ? '♪̸' : '♪'; $('bSnd').classList.toggle('off', quiet);
     $('ver').textContent = T('title') + ' ' + VERSION + (GUEST || PT ? '' : ' ' + T('proto'));
     if (lay.side) document.documentElement.style.setProperty('--barw', $('bar').offsetWidth + 'px');      /* the title stops where the buttons begin */
@@ -1189,10 +1199,12 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
   /* after the wall has changed: what the ninja can do now, and whether the wall is lost or finished */
   function refresh(quiet) {
     const s = G.s, v = G.v = C.verdict(s); G.lost = null; G.vn = null;
+    while (G.moves.length && G.moves[G.moves.length - 1].set > (s.set || 0)) G.moves.pop();      /* stones taken back are struck from the list of moves */
+    if (G.hint && !hintFits()) G.hint = null;
     if (G.L.dusk) { const d = G.L.dusk, night = (s.set || 0) >= d.at;                /* a wall where night falls after so many stones */
       if (night && !G.night) { G.night = true; if (!quiet) nightfall(); } else if (!night) G.night = false;
       if (!night) { const vn = C.climb(s.b, d.R, d.S === undefined ? G.L.S : d.S, G.L), can = {}, m = {}; let any = false; for (const g of v.hold) can[g[0] + ',' + g[1]] = 1; for (const g of vn.hold) if (!can[g[0] + ',' + g[1]]) { m[g[0] + ',' + g[1]] = 1; any = true; } if (any) { G.vn = m; if (!quiet) tipOnce('t_dusk', 2); } } }      /* gaps the ninja of the night will reach */
-    ui(); for (const id of ['bUndo', 'bPlug', 'bRetry']) $(id).classList.remove('hot');
+    ui(); for (const id of ['bUndo', 'bPlug', 'bRetry', 'bHint']) $(id).classList.remove('hot');
     if (v.over) { G.busy = true; G.plugMode = false; const made = (G.lastMade || []).filter(g => v.route.some(r => same(r, g))); G.lost = { route: v.route, link: made.length ? made[made.length - 1] : v.route[v.route.length - 1], t: 0 };
       ninGoto(v.route, function () { const a = v.over.from; nin.q = [{ kind: 'hop', to: { x: holdPx(a).x, y: lay.oy - G.L.H * lay.c - nin.s * 0.3 }, chain: v.route }, { kind: 'call', fn: function () { nin.mood = 'top'; nin.onTop = true; S.lose(); setTimeout(lostSheet, 900); } }]; }); return; }
     if (s.done) { G.busy = true; G.plugMode = false; S.rise(); S.build(); G.end = { t: 0, stars: 1 + (goalMet(G.L, s, v) ? 1 : 0) + (C.fresh(v, s.base).length === 0 ? 1 : 0) };      /* the building works begin: a fence, a white wall or a turret, by the stars */ ninGoto(v.high, function () { nin.mood = v.high.length ? 'reach' : 'sad'; setTimeout(function () { if (v.high.length) { ninGoto([], function () { nin.mood = 'sad'; }); } setTimeout(wonSheet, v.high.length ? 900 : 300); }, v.high.length ? 1300 : 500); }); return; }
@@ -1217,6 +1229,8 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
   }
   function dropNow(k, x0) {
     const s = G.s, st = s.tray[k], seed = seedOf(st.q), left0 = s.left, i0 = s.i, before = s.placed.slice(), mine = { name: st.name, r: st.r, lock: st.lock, q: st.q }, r = C.drop(s, k, x0); if (!r) return false;
+    G.moves.push({ code: mine.name + (mine.lock ? ':' + mine.r : ''), key: C.TURNS[mine.name][mine.r].key, x: r.x, y: r.y, set: s.set }); if (G.hint) { G.hint = null; $('hint').classList.remove('on'); } G.idle = 0; G.nudged = false; $('bHint').classList.remove('nudge');      /* a stone is set: the hint and its words go */
+    if (G.hintN < 1 && ++G.hintC >= HINT_EVERY) { G.hintN = 1; G.hintC = 0; setTimeout(function () { if (G.s === s && G.mode === 'play' && !G.busy && $('sheet').hidden) tip('t_hintBack', true); }, 1300); }      /* the hint comes back after so many stones */
     mine.x = r.x; mine.y = r.y; mine.id = r.id; G.show = r.fell.length || Object.keys(r.moved).length ? before.concat([mine]) : null;      /* stones will come off or come down: until then the wall is shown as it stood */
     if (G.drag && !SV.seen.carried) { SV.seen.carried = 1; save(); }
     const fromY = G.drag ? G.drag.dy : cellY(s.b.HH), toY = cellY(r.y + r.rot.h - 1);
@@ -1274,6 +1288,62 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
     g.save(); g.translate(x, y); const n = 8, f = 0.75 + 0.25 * Math.sin(t * 40);
     g.fillStyle = 'rgba(255,120,30,.95)'; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n + t * 3, rr2 = (i % 2 ? 0.42 : 1) * r * f; g.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } g.closePath(); g.fill();
     g.fillStyle = 'rgba(255,240,170,.98)'; g.beginPath(); g.arc(0, 0, r * 0.36, 0, 7); g.fill(); g.restore();
+  }
+  /* ---------- a hint: one stone of the tray and a place for it ----------
+     First the wall's own answer is asked: the answer's stones the builder has set already (same stone, same lie, same place) are struck out, and the rest is tried, stone by stone,
+     on a copy of the wall as it stands, with the game's own rules. If that still ends in a finished wall he cannot get over, its next stone is the hint.
+     Otherwise the stones of the tray are thought through in every order (as the careful machine builder of the workshop does), and the first stone of the best line is the hint.
+     One hint to a wall; it comes back after HINT_EVERY stones. A hint costs no star. */
+  const HINT_EVERY = 4, HINT_IDLE = 25;
+  function stateCopy(s) { return { L: s.L, b: C.clone(s.b), i: s.i, tray: s.tray.map(t => ({ name: t.name, r: t.r, lock: t.lock, q: t.q, spare: t.spare })), left: s.left, placed: s.placed.slice(), plugs: s.plugs, plugged: s.plugged, set: s.set, undo: s.undo, done: s.done, nextId: s.nextId, hist: [], bombs: s.bombs, first: [], wob: Object.assign({}, s.wob), lost: s.lost, base: s.base }; }
+  function hintWay() {
+    const L = G.L, s = G.s; if (!L.answer || !L.answer.length) return null;
+    const rest = L.answer.map(function (a) { const p = a.split(','), w = C.stone(p[0]); return { code: p[0], w: w, r: +p[1], x: +p[2], y: +p[3], key: C.TURNS[w.name][+p[1]].key }; });
+    for (const m of G.moves) { const j = rest.findIndex(a => a.code === m.code && a.key === m.key && a.x === m.x && a.y === m.y); if (j < 0) return null; rest.splice(j, 1); }      /* a stone set otherwise than the answer has it: the answer no longer applies */
+    const t = stateCopy(s); let first = null;
+    for (const a of rest) {
+      if (t.done) break;
+      const k = t.tray.findIndex(q => q.name === a.w.name && !!q.lock === a.w.lock && (!a.w.lock || q.r === a.w.r)); if (k < 0) return null;
+      if (C.landY(t.b, C.TURNS[a.w.name][a.r], a.x) !== a.y) return null;
+      if (!first) first = { q: t.tray[k].q, r: a.r, x: a.x, y: a.y };
+      t.tray[k].r = a.r; if (!C.drop(t, k, a.x)) return null; if (!t.done && C.verdict(t).over) return null;
+    }
+    const v = C.verdict(t); if (!first || !t.done || v.over) return null;
+    first.sure = true; first.stars = 1 + (goalMet(L, t, v) ? 1 : 0) + (C.fresh(v, t.base).length === 0 ? 1 : 0); return first;
+  }
+  function hintThink(beam, ahead2) {
+    const s0 = G.s, L = G.L, base = s0.base, BEAM = beam || 40, deep = s0.tray.length + (ahead2 === undefined ? 6 : ahead2);      /* thought through: the stones of this tray and of the two trays after it (the best 40 walls of every row are followed) */
+    const lite = s => ({ L: L, b: C.clone(s.b), i: s.i, tray: s.tray.slice(), left: s.left, done: s.done, set: s.set || 0, bombs: s.bombs, wob: Object.assign({}, s.wob), lost: s.lost || 0 });
+    const movesOf = function (t) { const out = [], seen = {}; t.tray.forEach(function (st, k) { const key = st.name + (st.lock ? ':' + st.r : ''); if (seen[key]) return; seen[key] = 1; for (const l of C.lies(st)) for (let x = 0; x + l.rot.w <= t.b.W; x++) { const y = C.landY(t.b, l.rot, x); if (y >= 0) out.push({ k: k, r: l.r, rot: l.rot, x: x, y: y }); } }); return out; };
+    const put = function (t, m) { const u = lite(t); u.set++; C.place(u.b, m.rot, m.x, m.y, 9000 + u.set); if (u.bombs > 0 || L.wobble) C.after(u, true); u.tray.splice(m.k, 1); C.deal(u); return u; };      /* the wall's extras act after every stone, as in the game */
+    const judge = function (t) {                                                   /* how a builder who watches the climber judges a wall in the making: low is good */
+      const r = C.reachOf(L, t.set), v = C.climb(t.b, r.R, r.S, L), b = t.b; let bump = 0, mx = 0, mn = 99, wells = 0, ahead = 0;
+      for (let x = 0; x < b.W; x++) { const h = b.top[x]; if (h > mx) mx = h; if (h < mn) mn = h; if (x + 1 < b.W) bump += Math.abs(h - b.top[x + 1]); const l = x > 0 ? b.top[x - 1] : 99, rr2 = x + 1 < b.W ? b.top[x + 1] : 99; if (Math.min(l, rr2) - h >= 2) wells += Math.min(l, rr2) - h - 1; }
+      if (L.dusk && !r.night) { const vn = C.climb(b, L.dusk.R, L.dusk.S === undefined ? L.S : L.dusk.S, L); ahead = (vn.over ? 300 : 0) + 12 * vn.hold.length + 8 * (vn.maxY + 1); }      /* by day: what the ninja of the night will be able to do with it */
+      return { over: !!v.over, v: ahead + 16 * (v.maxY + 1) + 6 * (v.gaps.length - v.lit.length) + v.lit.length + 5 * v.hold.length + 22 * C.fresh(v, base).length + 1.3 * bump + 0.7 * (mx - mn) + 3 * wells + 30 * (t.lost - (s0.lost || 0)) };
+    };
+    let layer = [{ s: lite(s0), first: null, d: 0 }], best = null, far = null;
+    while (layer.length) {
+      const next = [];
+      for (const n of layer) for (const m of movesOf(n.s)) { const u = put(n.s, m), j = judge(u); if (j.over) continue; next.push({ s: u, first: n.first || m, v: j.v - (u.done ? 40 : 0), d: n.d + 1 }); }      /* a stone that lets him over is never the hint; a line that runs into such a corner dies out here */
+      next.sort((a, b) => a.v - b.v); layer = [];
+      if (next.length) far = next[0];                                              /* the best wall of the deepest row that could still be reached */
+      for (const n of next.slice(0, BEAM)) { if (n.s.done || n.d >= deep) { if (!best || n.v < best.v) best = n; } else layer.push(n); }
+    }
+    const pick = best || far; if (!pick) return null;                              /* nothing safe: a dead end */
+    return { q: s0.tray[pick.first.k].q, r: pick.first.r, x: pick.first.x, y: pick.first.y, sure: false };
+  }
+  function hintFind() { const s = G.s; if (!s || G.mode !== 'play' || s.done || !s.tray.length || (G.v && G.v.over)) return null; return hintWay() || hintThink(); }
+  function hintFits() { const h = G.hint, s = G.s; if (!h || !s || s.done) return false; const st = s.tray.find(t => t.q === h.q); return !!st && C.landY(s.b, C.TURNS[st.name][h.r], h.x) === h.y; }
+  function hintAsk() {
+    const s = G.s; if (G.mode !== 'play' || !s || G.busy || G.drag || !$('sheet').hidden) return false;
+    $('bHint').classList.remove('hot'); $('bHint').classList.remove('nudge'); G.idle = 0;
+    if (G.hint && hintFits()) { G.hint.t = 0; S.peek(); tip('t_hint', true); return true; }      /* it is on the wall already: show it once more */
+    if (deadEnd()) { const k = s.hist.length && s.undo > 0 ? 'Undo' : s.plugs > 0 ? 'Plug' : 'Retry'; $('b' + k).classList.add('hot'); S.no(); tip('t_dead' + k, true); return false; }      /* every place lets him over: no stone to point at */
+    if (G.hintN < 1) { const n = HINT_EVERY - G.hintC; S.no(); tip(n === 1 ? 't_hintWait1' : 't_hintWait', true, n); return false; }
+    const h = hintFind(); if (!h) { S.no(); return false; }
+    const st = s.tray.find(t => t.q === h.q); if (!st.lock) st.r = h.r;             /* the stone is turned as the hint has it */
+    G.hintN--; G.hintC = 0; G.hint = { q: h.q, r: h.r, x: h.x, y: h.y, sure: !!h.sure, t: 0 }; G.plugMode = false; S.glow(); tip('t_hint', true); ui(); return true;
   }
   function restart() { startLevel(G.li, true); }
 
@@ -1338,7 +1408,7 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
   function remember(L, how) { const m = SV.mem[L.id] || (SV.mem[L.id] = { lost: 0 }); m.last = how; if (how === 'lost') m.lost = (m.lost || 0) + 1; save(); }
   function lostSheet() {
     const s = G.s, L = G.L, bt = [], canUndo = s.hist.length && s.undo > 0; remember(L, 'lost');
-    if (canUndo) bt.push([T('lostUndo', s.undo), function () { hideSheet(); C.back(s); nin.mood = 'idle'; nin.onTop = false; G.busy = false; refresh(true); }, 'go']);
+    if (canUndo) bt.push([T('lostUndo', s.undo), function () { hideSheet(); C.back(s); nin.mood = 'idle'; nin.onTop = false; G.busy = false; refresh(true); if (G.hintN > 0 && !G.hint) { $('bHint').classList.add('hot'); const L2 = G.L; setTimeout(function () { if (G.L === L2 && G.s === s && G.mode === 'play' && !G.busy && $('sheet').hidden) tipOnce('t_hintTry', 2); }, 1200); } }, 'go']);
     if (s.plugs > 0) bt.push([T('lostPlug', s.plugs), function () { hideSheet(); nin.mood = 'idle'; nin.onTop = false; G.busy = false; G.plugMode = true; nin.chain = G.v.route.slice(); ninSnap(); ui(); tip('plugHow', true); }]);
     bt.push([T('again'), function () { between(restart); }]);
     sheet(T('lost'), '<p>' + T('lostLink') + '</p><p class="try">' + (canUndo ? T('tryUndo') : T('tryApart', RS().R, RS().S)) + '</p><p class="say">' + two(L.win) + '</p>', bt, 'lost');
@@ -1596,9 +1666,10 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
     ctx.restore(); ctx.setLineDash([]);
   }
   function drawTray() {
-    const s = G.s, c = lay.tc; if (!s || G.mode !== 'play') return;
+    const s = G.s, c = lay.tc; if (!s || (G.mode !== 'play' && !(G.mode === 'climb' && lay.side))) return;
     if (lay.side) { ctx.fillStyle = '#f3eee2'; ctx.fillRect(0, 0, lay.colW, vh); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(lay.colW - 2, 0, 2, vh); }
     else { ctx.fillStyle = 'rgba(250,246,236,.93)'; ctx.fillRect(0, lay.trayY, vw, lay.trayH + 80); ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(0, lay.trayY, vw, 2); }
+    if (G.mode !== 'play') return;                                               /* the wall that is climbed has no stones to set: on a wide screen its column stays empty (and is painted, so that nothing of the wall before shows there) */
     for (let k = 0; k < 3; k++) {
       const sl = lay.slots[k], st = s.tray[k]; ctx.fillStyle = 'rgba(120,104,80,.10)'; rr(sl.x, sl.y, sl.w, sl.h, 10); ctx.fill();
       if (!st || (G.drag && G.drag.k === k && G.drag.moved)) continue;
@@ -1674,7 +1745,19 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
     }
     for (const p of G.puffs) { if (p.t < 0) continue; const k = p.t / 0.8; ctx.globalAlpha = (1 - k) * (p.c ? 0.8 : 0.55); ctx.fillStyle = p.c || 'rgb(92,86,80)'; ctx.beginPath(); ctx.arc(p.x, p.y - k * lay.c * 0.5, p.r * (0.6 + 1.6 * k), 0, 7); ctx.fill(); }
     for (const p of G.fx) { const k = p.t / p.life; ctx.globalAlpha = (1 - k) * (p.col ? 1 : 0.7); ctx.fillStyle = p.col || 'rgb(214,200,176)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (p.col ? 1 : 1 + k), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
-    drawTray(); drawDrag(); drawDemo();
+    drawTray(); drawHint(); drawDrag(); drawDemo();
+  }
+  function drawHint() {
+    const h = G.hint; if (!h || G.mode !== 'play' || !G.s || G.busy || G.fall) return; const s = G.s, k = s.tray.findIndex(t => t.q === h.q); if (k < 0) return;
+    const st = s.tray[k], rot = C.TURNS[st.name][h.r], c = lay.c, pu = 0.5 + 0.5 * Math.sin(G.t * 5.2), x0 = cellX(h.x), y0 = cellY(h.y + rot.h - 1), has = {}, lw = Math.max(3, c * 0.1);
+    h.t += 1 / 60; for (const q of rot.cells) has[q[0] + ',' + q[1]] = 1;
+    if (!(G.drag && G.drag.k === k && G.drag.moved && G.drag.over)) { ctx.globalAlpha = 0.34 + 0.2 * pu; A.drawStone(ctx, rot, c, seedOf(st.q), x0, y0, { lock: st.lock, dpr: dpr }); ctx.globalAlpha = 1; }      /* the stone itself, faintly, where it would lie */
+    ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(255,200,60,.9)'; ctx.shadowBlur = c * (0.25 + 0.2 * pu); ctx.strokeStyle = 'rgba(255,226,120,' + (0.8 + 0.2 * pu) + ')'; ctx.lineWidth = lw; ctx.beginPath();
+    for (const q of rot.cells) { const px = cellX(h.x + q[0]), py = cellY(h.y + q[1]);                 /* a bright line round its outer edge */
+      if (!has[q[0] + ',' + (q[1] + 1)]) { ctx.moveTo(px, py); ctx.lineTo(px + c, py); } if (!has[q[0] + ',' + (q[1] - 1)]) { ctx.moveTo(px, py + c); ctx.lineTo(px + c, py + c); }
+      if (!has[(q[0] - 1) + ',' + q[1]]) { ctx.moveTo(px, py); ctx.lineTo(px, py + c); } if (!has[(q[0] + 1) + ',' + q[1]]) { ctx.moveTo(px + c, py); ctx.lineTo(px + c, py + c); } }
+    ctx.stroke(); ctx.restore();
+    const sl = lay.slots[k]; if (sl && !(G.drag && G.drag.k === k && G.drag.moved)) { ctx.save(); ctx.strokeStyle = 'rgba(240,170,30,' + (0.65 + 0.35 * pu) + ')'; ctx.lineWidth = 3; rr(sl.x + 1.5, sl.y + 1.5, sl.w - 3, sl.h - 3, 10); ctx.stroke(); ctx.restore(); }      /* and a ring round the stone in the tray */
   }
   /* a pointing hand; (x, y) is the tip of the finger */
   function drawHand(x, y, s, a) {
@@ -1701,6 +1784,7 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; G.t += dt; G.dt = dt; G.frames = (G.frames || 0) + 1;
     if (PT) { const p = (G.mode === 'play' || G.mode === 'climb') && $('sheet').hidden && !PT.adBusy; if (p !== PT.playing) PT.play(p); }      /* a portal is told when a wall is being built and when it is not (a sheet, the list, an ad) */
     if (G.fall) { G.fall.t += dt; if (G.fall.t >= G.fall.dur) landed(); }
+    if (G.mode === 'play' && G.li !== 0 && !G.busy && !G.drag && !G.hint && G.hintN > 0 && !G.nudged && $('sheet').hidden) { G.idle = (G.idle || 0) + dt; if (G.idle >= HINT_IDLE) { G.nudged = true; $('bHint').classList.add('nudge'); } } else if (G.drag || G.busy) G.idle = 0;      /* the builder has not moved for a while and has a hint left: the bulb glows softly (once between two stones) */
     boomStep(dt); crumbleStep(dt); skyTick(dt); if (G.shake > 0) G.shake = Math.max(0, G.shake - dt); for (const p of G.puffs) p.t += dt; G.puffs = G.puffs.filter(p => p.t < 0.8); for (const p of G.pops) p.t += dt; G.pops = G.pops.filter(p => p.t < 0.9);
     if (G.end) G.end.t += dt; if (G.showReach > 0) G.showReach -= dt; if (G.lost) G.lost.t += dt; if (nin.say) { nin.say.t += dt; if (nin.say.t >= nin.say.dur) nin.say = null; }
     for (const p of G.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; } G.fx = G.fx.filter(p => p.t < p.life);
@@ -1751,10 +1835,12 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
     if (G.mode !== 'play' || !$('sheet').hidden) return;
     if (k === 'r' || k === 'R' || k === ' ' || k === 'ArrowUp') turnInHand();
     else if ((k === 'z' || k === 'Z' || k === 'Backspace') && !G.drag) { e.preventDefault(); $('bUndo').click(); }
+    else if ((k === 'h' || k === 'H') && !G.drag) $('bHint').click();
   });
   $('bUndo').addEventListener('click', function () { S.unlock(); if (G.busy) return; if (G.mode === 'climb') { if (G.cm.path.length) { G.cm.path.pop(); ninGoto(G.cm.path.slice()); S.tap(); ui(); } return; } if (C.back(G.s)) { S.tap(); G.plugMode = false; refresh(true); } });
   $('bPlug').addEventListener('click', function () { S.unlock(); if (G.busy || G.mode !== 'play' || G.s.plugs <= 0) return; G.plugMode = !G.plugMode; S.tap(); ui(); if (G.plugMode) tip('plugHow', true); });
   $('bRetry').addEventListener('click', function () { S.unlock(); S.tap(); restart(); });
+  $('bHint').addEventListener('click', function () { S.unlock(); hintAsk(); });
   $('bSnd').addEventListener('click', function () { SV.mute = !SV.mute; applyMute(); save(); ui(); S.unlock(); S.tap(); });
   $('bMenu').addEventListener('click', function () { S.unlock(); S.tap(); openMenu(); });
   $('mDay').addEventListener('click', function () { if (!dayOpen()) return; S.unlock(); S.tap(); startLevel(-1); });
@@ -1781,7 +1867,7 @@ self.DAILY = [{"id":"day","daily":true,"kind":"plain","type":"build","W":7,"H":6
   }
   if (PT) PT.init(8000).then(function () { return PT.openStore(KEY); }).then(boot, function () { boot(); }); else boot();
   /* a door for the checks */
-  self.__IS1 = { G: G, lay: lay, nin: nin, ninPose: ninPose, C: C, LV: LV, T: T, NC: NC, CASTLE: CASTLE, wallsOf: wallsOf, wallTag: wallTag, isKeep: isKeep, DAILY: DAILY, dayOf: dayOf, dayLevel: dayLevel, dayStars: dayStars, dayRun: dayRun, dayOpen: dayOpen, startLevel: startLevel, openMenu: openMenu, refresh: refresh, dropNow: dropNow, restart: restart, noSave: function () { noSave = true; }, lang: function (l) { lang = l; ui(); }, get VERSION() { return VERSION; }, get SV() { return SV; }, goalMet: goalMet, climbOptions: climbOptions, forecast: forecast, memoLine: memoLine, say: say, dragMove: dragMove, deadEnd: deadEnd };
+  self.__IS1 = { G: G, lay: lay, nin: nin, ninPose: ninPose, C: C, LV: LV, T: T, hintFind: hintFind, hintWay: hintWay, hintThink: hintThink, hintAsk: hintAsk, HINT_EVERY: HINT_EVERY, HINT_IDLE: HINT_IDLE, NC: NC, CASTLE: CASTLE, wallsOf: wallsOf, wallTag: wallTag, isKeep: isKeep, DAILY: DAILY, dayOf: dayOf, dayLevel: dayLevel, dayStars: dayStars, dayRun: dayRun, dayOpen: dayOpen, startLevel: startLevel, openMenu: openMenu, refresh: refresh, dropNow: dropNow, restart: restart, noSave: function () { noSave = true; }, lang: function (l) { lang = l; ui(); }, get VERSION() { return VERSION; }, get SV() { return SV; }, goalMet: goalMet, climbOptions: climbOptions, forecast: forecast, memoLine: memoLine, say: say, dragMove: dragMove, deadEnd: deadEnd };
 })();
 </script>
 </body>
